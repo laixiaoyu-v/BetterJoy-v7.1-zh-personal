@@ -42,7 +42,7 @@ namespace BetterJoyForCemu {
             }
 
             public override string ToString() {
-                return name ?? $"Unidentified Device ({this.product_id})";
+                return name ?? $"未知设备 ({this.product_id})";
             }
 
             public string Serialise() {
@@ -61,7 +61,7 @@ namespace BetterJoyForCemu {
             InitializeComponent();
             list_allControllers.HorizontalScrollbar = true; list_customControllers.HorizontalScrollbar = true;
 
-            chooseType.Items.AddRange(new String[] { "Pro Controller", "Left Joycon", "Right Joycon" });
+            chooseType.Items.AddRange(new String[] { "Pro 手柄", "左 Joy-Con", "右 Joy-Con" });
 
             chooseType.FormattingEnabled = true;
             group_props.Controls.Add(chooseType);

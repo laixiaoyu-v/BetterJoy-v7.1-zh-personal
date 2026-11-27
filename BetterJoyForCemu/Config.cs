@@ -91,6 +91,7 @@ namespace BetterJoyForCemu {
 					file.WriteLine(caliStr);
 				}
 			}
+			GyroModeOptions.InitializeProfiles(variables);
 		}
 
 		public static int IntValue(string key) {

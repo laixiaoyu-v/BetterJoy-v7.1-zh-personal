@@ -6,6 +6,9 @@
 *.user
 *.userosscache
 *.sln.docstates
+settings
+3rdPartyControllers
+BetterJoyForCemu.exe.[Cc]onfig
 
 # User-specific files (MonoDevelop/Xamarin Studio)
 *.userprefs

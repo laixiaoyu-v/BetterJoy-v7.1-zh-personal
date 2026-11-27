@@ -33,11 +33,12 @@ namespace BetterJoyForCemu {
                 c.Tag = c.Name.Substring(4);
                 GetPrettyName(c);
 
-                tip_reassign.SetToolTip(c, "Left-click to detect input.\r\nMiddle-click to clear to default.\r\nRight-click to see more options.");
+                tip_reassign.SetToolTip(c, "左键点击后按下键盘键或鼠标键。\r\n中键恢复默认映射。\r\n右键打开手柄按键菜单。");
                 c.MouseDown += Remap;
                 c.Menu = menu_joy_buttons;
                 c.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             }
+            GyroModeOptions.ExplainReassign(this);
         }
 
         private void Menu_joy_buttons_ItemClicked(object sender, ToolStripItemClickedEventArgs e) {
@@ -46,7 +47,7 @@ namespace BetterJoyForCemu {
             ToolStripItem clickedItem = e.ClickedItem;
 
             SplitButton caller = (SplitButton)c.Tag;
-            Config.SetValue((string)caller.Tag, "joy_" + (clickedItem.Tag));
+            GyroModeOptions.SetBinding((string)caller.Tag, "joy_" + clickedItem.Tag);
             GetPrettyName(caller);
         }
 
@@ -58,7 +59,7 @@ namespace BetterJoyForCemu {
                     curAssignment = c;
                     break;
                 case MouseButtons.Middle:
-                    Config.SetValue((string)c.Tag, Config.GetDefaultValue((string)c.Tag));
+                    GyroModeOptions.SetBinding((string)c.Tag, Config.GetDefaultValue((string)c.Tag));
                     GetPrettyName(c);
                     break;
                 case MouseButtons.Right:
@@ -75,7 +76,7 @@ namespace BetterJoyForCemu {
 
         private void Mouse_MouseEvent(object sender, WindowsInput.Events.Sources.EventSourceEventArgs<WindowsInput.Events.Sources.MouseEvent> e) {
             if (curAssignment != null && e.Data.ButtonDown != null) {
-                Config.SetValue((string)curAssignment.Tag, "mse_" + ((int)e.Data.ButtonDown.Button));
+                GyroModeOptions.SetBinding((string)curAssignment.Tag, "mse_" + ((int)e.Data.ButtonDown.Button));
                 AsyncPrettyName(curAssignment);
                 curAssignment = null;
                 e.Next_Hook_Enabled = false;
@@ -84,7 +85,7 @@ namespace BetterJoyForCemu {
 
         private void Keyboard_KeyEvent(object sender, WindowsInput.Events.Sources.EventSourceEventArgs<WindowsInput.Events.Sources.KeyboardEvent> e) {
             if (curAssignment != null && e.Data.KeyDown != null) {
-                Config.SetValue((string)curAssignment.Tag, "key_" + ((int)e.Data.KeyDown.Key));
+                GyroModeOptions.SetBinding((string)curAssignment.Tag, "key_" + ((int)e.Data.KeyDown.Key));
                 AsyncPrettyName(curAssignment);
                 curAssignment = null;
                 e.Next_Hook_Enabled = false;
@@ -106,7 +107,7 @@ namespace BetterJoyForCemu {
 
         private void GetPrettyName(Control c) {
             string val;
-            switch (val = Config.Value((string)c.Tag)) {
+            switch (val = GyroModeOptions.CurrentBinding((string)c.Tag)) {
                 case "0":
                     if (c == btn_home)
                         c.Text = "Guide";
@@ -121,12 +122,12 @@ namespace BetterJoyForCemu {
         }
 
         private void btn_apply_Click(object sender, EventArgs e) {
-            Config.Save();
+            GyroModeOptions.SaveMappings(this);
         }
 
         private void btn_close_Click(object sender, EventArgs e) {
-            btn_apply_Click(sender, e);
-            Close();
+            if (GyroModeOptions.SaveMappings(this))
+                Close();
         }
     }
 }

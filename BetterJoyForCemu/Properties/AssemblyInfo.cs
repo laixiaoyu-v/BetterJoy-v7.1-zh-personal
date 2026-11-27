@@ -5,11 +5,11 @@ using System.Runtime.InteropServices;
 // General Information about an assembly is controlled through the following
 // set of attributes. Change these attribute values to modify the information
 // associated with an assembly.
-[assembly: AssemblyTitle("BetterJoy")]
-[assembly: AssemblyDescription("")]
+[assembly: AssemblyTitle("BetterJoy v7.1 中文个人修改版")]
+[assembly: AssemblyDescription("基于 Davidobot/BetterJoy v7.1 的非官方个人修改版，由 AI 协助修改。")]
 [assembly: AssemblyConfiguration("")]
 [assembly: AssemblyCompany("")]
-[assembly: AssemblyProduct("BetterJoy")]
+[assembly: AssemblyProduct("BetterJoy v7.1 中文个人修改版")]
 [assembly: AssemblyCopyright("Copyright © 2020")]
 [assembly: AssemblyTrademark("")]
 [assembly: AssemblyCulture("")]

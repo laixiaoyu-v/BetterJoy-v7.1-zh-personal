@@ -376,7 +376,7 @@ namespace BetterJoyForCemu {
             // Connect
             if (isUSB) {
                 a = Enumerable.Repeat((byte)0, 64).ToArray();
-                form.AppendTextBox("Using USB.\r\n");
+                form.AppendTextBox("正在通过 USB 连接。\r\n");
 
                 a[0] = 0x80;
                 a[1] = 0x1;
@@ -384,7 +384,7 @@ namespace BetterJoyForCemu {
                 HIDapi.hid_read_timeout(handle, a, new UIntPtr(64), 100);
 
                 if (a[0] != 0x81) { // can occur when USB connection isn't closed properly
-                    form.AppendTextBox("Resetting USB connection.\r\n");
+                    form.AppendTextBox("正在重置 USB 连接。\r\n");
                     Subcommand(0x06, new byte[] { 0x01 }, 1);
                     throw new Exception("reset_usb");
                 }
@@ -591,7 +591,7 @@ namespace BetterJoyForCemu {
 
 
                 if (ts_en == raw_buf[1] && !isSnes) {
-                    form.AppendTextBox("Duplicate timestamp enqueued.\r\n");
+                    form.AppendTextBox("收到时间戳重复的输入报告。\r\n");
                     DebugPrint(string.Format("Duplicate timestamp enqueued. TS: {0:X2}", ts_en), DebugType.THREADING);
                 }
                 ts_en = raw_buf[1];
@@ -614,14 +614,14 @@ namespace BetterJoyForCemu {
                     hasShaked = true;
 
                     // Mapped shake key down
-                    Simulate(Config.Value("shake"), false, false);
+                    SimulateHeld("shake", false);
                     DebugPrint("Shaked at time: " + shakedTime.ToString(), DebugType.SHAKE);
                 }
 
                 // If controller was shaked then release mapped key after a small delay to simulate a button press, then reset hasShaked
                 if (hasShaked && currentShakeTime >= shakedTime + 10) {
                     // Mapped shake key up
-                    Simulate(Config.Value("shake"), false, true);
+                    SimulateHeld("shake", true);
                     DebugPrint("Shake completed", DebugType.SHAKE);
                     hasShaked = false;
                 }
@@ -634,6 +634,13 @@ namespace BetterJoyForCemu {
 
         bool dragToggle = Boolean.Parse(ConfigurationManager.AppSettings["DragToggle"]);
         Dictionary<int, bool> mouse_toggle_btn = new Dictionary<int, bool>();
+        private readonly Dictionary<string, string> heldBindings = new Dictionary<string, string>();
+        private GyroModeProfile reportProfile;
+
+        private void SimulateHeld(string action, bool release) {
+            Simulate(GyroModeOptions.HeldBinding(action, reportProfile, heldBindings, release), false, release);
+        }
+
         private void Simulate(string s, bool click = true, bool up = false) {
             if (s.StartsWith("key_")) {
                 WindowsInput.Events.KeyCode key = (WindowsInput.Events.KeyCode)Int32.Parse(s.Substring(4));
@@ -686,7 +693,6 @@ namespace BetterJoyForCemu {
         bool ChangeOrientationDoubleClick = Boolean.Parse(ConfigurationManager.AppSettings["ChangeOrientationDoubleClick"]);
         long lastDoubleClick = -1;
 
-        string extraGyroFeature = ConfigurationManager.AppSettings["GyroToJoyOrMouse"];
         bool UseFilteredIMU = Boolean.Parse(ConfigurationManager.AppSettings["UseFilteredIMU"]);
         int GyroMouseSensitivityX = Int32.Parse(ConfigurationManager.AppSettings["GyroMouseSensitivityX"]);
         int GyroMouseSensitivityY = Int32.Parse(ConfigurationManager.AppSettings["GyroMouseSensitivityY"]);
@@ -699,6 +705,9 @@ namespace BetterJoyForCemu {
         byte[] sliderVal = new byte[] { 0, 0 };
 
         private void DoThingsWithButtons() {
+            // Keep the mode, special mappings and virtual controller output on the same profile for this report.
+            var profile = GyroModeOptions.BeginReport(this, reportProfile, heldBindings, mouse_toggle_btn, GyroHoldToggle);
+            reportProfile = profile;
             int powerOffButton = (int)((isPro || !isLeft || other != null) ? Button.HOME : Button.CAPTURE);
 
             long timestamp = Stopwatch.GetTimestamp();
@@ -737,36 +746,36 @@ namespace BetterJoyForCemu {
             DetectShake();
 
             if (buttons_down[(int)Button.CAPTURE])
-                Simulate(Config.Value("capture"));
+                Simulate(profile.GetBinding("capture"));
             if (buttons_down[(int)Button.HOME])
-                Simulate(Config.Value("home"));
-            SimulateContinous((int)Button.CAPTURE, Config.Value("capture"));
-            SimulateContinous((int)Button.HOME, Config.Value("home"));
+                Simulate(profile.GetBinding("home"));
+            SimulateContinous((int)Button.CAPTURE, profile.GetBinding("capture"));
+            SimulateContinous((int)Button.HOME, profile.GetBinding("home"));
 
             if (isLeft) {
                 if (buttons_down[(int)Button.SL])
-                    Simulate(Config.Value("sl_l"), false, false);
+                    SimulateHeld("sl_l", false);
                 if (buttons_up[(int)Button.SL])
-                    Simulate(Config.Value("sl_l"), false, true);
+                    SimulateHeld("sl_l", true);
                 if (buttons_down[(int)Button.SR])
-                    Simulate(Config.Value("sr_l"), false, false);
+                    SimulateHeld("sr_l", false);
                 if (buttons_up[(int)Button.SR])
-                    Simulate(Config.Value("sr_l"), false, true);
+                    SimulateHeld("sr_l", true);
 
-                SimulateContinous((int)Button.SL, Config.Value("sl_l"));
-                SimulateContinous((int)Button.SR, Config.Value("sr_l"));
+                SimulateContinous((int)Button.SL, profile.GetBinding("sl_l"));
+                SimulateContinous((int)Button.SR, profile.GetBinding("sr_l"));
             } else {
                 if (buttons_down[(int)Button.SL])
-                    Simulate(Config.Value("sl_r"), false, false);
+                    SimulateHeld("sl_r", false);
                 if (buttons_up[(int)Button.SL])
-                    Simulate(Config.Value("sl_r"), false, true);
+                    SimulateHeld("sl_r", true);
                 if (buttons_down[(int)Button.SR])
-                    Simulate(Config.Value("sr_r"), false, false);
+                    SimulateHeld("sr_r", false);
                 if (buttons_up[(int)Button.SR])
-                    Simulate(Config.Value("sr_r"), false, true);
+                    SimulateHeld("sr_r", true);
 
-                SimulateContinous((int)Button.SL, Config.Value("sl_r"));
-                SimulateContinous((int)Button.SR, Config.Value("sr_r"));
+                SimulateContinous((int)Button.SL, profile.GetBinding("sl_r"));
+                SimulateContinous((int)Button.SR, profile.GetBinding("sr_r"));
             }
 
             // Filtered IMU data
@@ -800,7 +809,7 @@ namespace BetterJoyForCemu {
                 }
             }
 
-            string res_val = Config.Value("active_gyro");
+            string res_val = profile.Activation.Binding;
             if (res_val.StartsWith("joy_")) {
                 int i = Int32.Parse(res_val.Substring(4));
                 if (GyroHoldToggle) {
@@ -814,9 +823,10 @@ namespace BetterJoyForCemu {
                 }
             }
 
-            if (extraGyroFeature.Substring(0, 3) == "joy") {
-                if (Config.Value("active_gyro") == "0" || active_gyro) {
-                    float[] control_stick = (extraGyroFeature == "joy_left") ? stick : stick2;
+            bool gyroActive = res_val == "0" || active_gyro;
+            if (profile.Mode == GyroModeOptions.LeftStick || profile.Mode == GyroModeOptions.RightStick) {
+                if (gyroActive) {
+                    float[] control_stick = profile.Mode == GyroModeOptions.LeftStick ? stick : stick2;
 
                     float dx, dy;
                     if (UseFilteredIMU) {
@@ -830,9 +840,9 @@ namespace BetterJoyForCemu {
                     control_stick[0] = Math.Max(-1.0f, Math.Min(1.0f, control_stick[0] / GyroStickReduction + dx));
                     control_stick[1] = Math.Max(-1.0f, Math.Min(1.0f, control_stick[1] / GyroStickReduction + dy));
                 }
-            } else if (extraGyroFeature == "mouse" && (isPro || (other == null) || (other != null && (Boolean.Parse(ConfigurationManager.AppSettings["GyroMouseLeftHanded"]) ? isLeft : !isLeft)))) {
+            } else if (profile.Mode == GyroModeOptions.Mouse && (isPro || (other == null) || (other != null && (Boolean.Parse(ConfigurationManager.AppSettings["GyroMouseLeftHanded"]) ? isLeft : !isLeft)))) {
                 // gyro data is in degrees/s
-                if (Config.Value("active_gyro") == "0" || active_gyro) {
+                if (gyroActive) {
                     int dx, dy;
 
                     if (UseFilteredIMU) {
@@ -847,7 +857,7 @@ namespace BetterJoyForCemu {
                 }
 
                 // reset mouse position to centre of primary monitor
-                res_val = Config.Value("reset_mouse");
+                res_val = profile.GetBinding("reset_mouse");
                 if (res_val.StartsWith("joy_")) {
                     int i = Int32.Parse(res_val.Substring(4));
                     if (buttons_down[i] || (other != null && other.buttons_down[i]))
@@ -871,7 +881,7 @@ namespace BetterJoyForCemu {
                     attempts = 0;
                 } else if (attempts > 240) {
                     state = state_.DROPPED;
-                    form.AppendTextBox("Dropped.\r\n");
+                    form.AppendTextBox("手柄已断开。\r\n");
 
                     DebugPrint("Connection lost. Is the Joy-Con connected?", DebugType.ALL);
                     break;
@@ -1101,9 +1111,9 @@ namespace BetterJoyForCemu {
                 PollThreadObj.IsBackground = true;
                 PollThreadObj.Start();
 
-                form.AppendTextBox("Starting poll thread.\r\n");
+                form.AppendTextBox("正在启动手柄输入读取。\r\n");
             } else {
-                form.AppendTextBox("Poll cannot start.\r\n");
+                form.AppendTextBox("无法开始读取手柄输入。\r\n");
             }
         }
 
@@ -1190,13 +1200,13 @@ namespace BetterJoyForCemu {
             bool found = false;
             for (int i = 0; i < 9; ++i) {
                 if (buf_[i] != 0xff) {
-                    form.AppendTextBox("Using user stick calibration data.\r\n");
+                    form.AppendTextBox("正在使用用户保存的摇杆校准值。\r\n");
                     found = true;
                     break;
                 }
             }
             if (!found) {
-                form.AppendTextBox("Using factory stick calibration data.\r\n");
+                form.AppendTextBox("正在使用出厂摇杆校准值。\r\n");
                 buf_ = ReadSPI(0x60, (isLeft ? (byte)0x3d : (byte)0x46), 9); // get user calibration data if possible
             }
             stick_cal[isLeft ? 0 : 2] = (UInt16)((buf_[1] << 8) & 0xF00 | buf_[0]); // X Axis Max above center
@@ -1213,13 +1223,13 @@ namespace BetterJoyForCemu {
                 found = false;
                 for (int i = 0; i < 9; ++i) {
                     if (buf_[i] != 0xff) {
-                        form.AppendTextBox("Using user stick calibration data.\r\n");
+                        form.AppendTextBox("正在使用用户保存的摇杆校准值。\r\n");
                         found = true;
                         break;
                     }
                 }
                 if (!found) {
-                    form.AppendTextBox("Using factory stick calibration data.\r\n");
+                    form.AppendTextBox("正在使用出厂摇杆校准值。\r\n");
                     buf_ = ReadSPI(0x60, (!isLeft ? (byte)0x3d : (byte)0x46), 9); // get user calibration data if possible
                 }
                 stick2_cal[!isLeft ? 0 : 2] = (UInt16)((buf_[1] << 8) & 0xF00 | buf_[0]); // X Axis Max above center
@@ -1388,7 +1398,7 @@ namespace BetterJoyForCemu {
             }
 
             // overwrite guide button if it's custom-mapped
-            if (Config.Value("home") != "0")
+            if ((input.reportProfile ?? GyroModeOptions.CurrentProfile())?.GetBinding("home") != "0")
                 output.guide = false;
 
             if (!isSnes) {
@@ -1519,7 +1529,7 @@ namespace BetterJoyForCemu {
             }
 
             // overwrite guide button if it's custom-mapped
-            if (Config.Value("home") != "0")
+            if ((input.reportProfile ?? GyroModeOptions.CurrentProfile())?.GetBinding("home") != "0")
                 output.ps = false;
 
             if (!isSnes) {

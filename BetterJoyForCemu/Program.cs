@@ -82,7 +82,7 @@ namespace BetterJoyForCemu {
                         }
                     }
 
-                    form.AppendTextBox("Removed dropped controller. Can be reconnected.\r\n");
+                    form.AppendTextBox("已移除断开的手柄，可以重新连接。\r\n");
                 }
             }
 
@@ -148,18 +148,18 @@ namespace BetterJoyForCemu {
                     switch (prod_id) {
                         case product_l:
                             isLeft = true;
-                            form.AppendTextBox("Left Joy-Con connected.\r\n"); break;
+                            form.AppendTextBox("已连接左 Joy-Con。\r\n"); break;
                         case product_r:
                             isLeft = false;
-                            form.AppendTextBox("Right Joy-Con connected.\r\n"); break;
+                            form.AppendTextBox("已连接右 Joy-Con。\r\n"); break;
                         case product_pro:
                             isLeft = true;
-                            form.AppendTextBox("Pro controller connected.\r\n"); break;
+                            form.AppendTextBox("已连接 Pro 手柄。\r\n"); break;
                         case product_snes:
                             isLeft = true;
-                            form.AppendTextBox("SNES controller connected.\r\n"); break;
+                            form.AppendTextBox("已连接 SNES 手柄。\r\n"); break;
                         default:
-                            form.AppendTextBox("Non Joy-Con Nintendo input device skipped.\r\n"); break;
+                            form.AppendTextBox("已跳过不受支持的任天堂输入设备。\r\n"); break;
                     }
 
                     // Add controller to block-list for HidGuardian
@@ -179,7 +179,7 @@ namespace BetterJoyForCemu {
                             var response = (HttpWebResponse)request.GetResponse();
                             var responseString = new StreamReader(response.GetResponseStream()).ReadToEnd();
                         } catch {
-                            form.AppendTextBox("Unable to add controller to block-list.\r\n");
+                            form.AppendTextBox("无法将手柄加入隐藏列表。\r\n");
                         }
                     }
                     // -------------------- //
@@ -188,7 +188,7 @@ namespace BetterJoyForCemu {
                     try {
                         HIDapi.hid_set_nonblocking(handle, 1);
                     } catch {
-                        form.AppendTextBox("Unable to open path to device - are you using the correct (64 vs 32-bit) version for your PC?\r\n");
+                        form.AppendTextBox("无法打开手柄。请确认 BetterJoy 的 32 位或 64 位版本与系统匹配。\r\n");
                         break;
                     }
 
@@ -366,21 +366,21 @@ namespace BetterJoyForCemu {
             pid = Process.GetCurrentProcess().Id.ToString(); // get current process id for HidCerberus.Srv
 
             if (useHIDG) {
-                form.console.AppendText("HidGuardian is enabled.\r\n");
+                form.console.AppendText("已启用 HidGuardian。\r\n");
                 try {
                     var HidCerberusService = new ServiceController("HidCerberus Service");
                     if (HidCerberusService.Status == ServiceControllerStatus.Stopped) {
-                        form.console.AppendText("HidGuardian was stopped. Starting...\r\n");
+                        form.console.AppendText("正在启动 HidCerberus 服务……\r\n");
 
                         try {
                             HidCerberusService.Start();
                         } catch (Exception e) {
-                            form.console.AppendText("Unable to start HidGuardian - everything should work fine without it, but if you need it, run the app again as an admin.\r\n");
+                            form.console.AppendText("无法启动 HidCerberus 服务。若需要隐藏手柄，请尝试以管理员身份运行。\r\n");
                             useHIDG = false;
                         }
                     }
                 } catch (Exception e) {
-                    form.console.AppendText("Unable to start HidGuardian - everything should work fine without it, but if you need it, install it properly as admin.\r\n");
+                    form.console.AppendText("未能访问 HidCerberus 服务。若需要隐藏手柄，请检查驱动及服务是否已安装。\r\n");
                     useHIDG = false;
                 }
 
@@ -389,7 +389,7 @@ namespace BetterJoyForCemu {
                     try {
                         response = (HttpWebResponse)WebRequest.Create(@"http://localhost:26762/api/v1/hidguardian/whitelist/purge/").GetResponse(); // remove all programs allowed to see controller
                     } catch (Exception e) {
-                        form.console.AppendText("Unable to purge whitelist.\r\n");
+                        form.console.AppendText("无法清空手柄白名单。\r\n");
                         useHIDG = false;
                     }
                 }
@@ -397,7 +397,7 @@ namespace BetterJoyForCemu {
                 try {
                     response = (HttpWebResponse)WebRequest.Create(@"http://localhost:26762/api/v1/hidguardian/whitelist/add/" + pid).GetResponse(); // add BetterJoyForCemu to allowed processes 
                 } catch (Exception e) {
-                    form.console.AppendText("Unable to add program to whitelist.\r\n");
+                    form.console.AppendText("无法将 BetterJoy 加入手柄白名单。\r\n");
                     useHIDG = false;
                 }
             }
@@ -406,7 +406,7 @@ namespace BetterJoyForCemu {
                 try {
                     emClient = new ViGEmClient(); // Manages emulated XInput
                 } catch (Nefarius.ViGEm.Client.Exceptions.VigemBusNotFoundException) {
-                    form.console.AppendText("Could not start VigemBus. Make sure drivers are installed correctly.\r\n");
+                    form.console.AppendText("无法连接 ViGEmBus。请检查驱动是否已安装。\r\n");
                 }
             }
 
@@ -440,53 +440,15 @@ namespace BetterJoyForCemu {
             mouse = WindowsInput.Capture.Global.MouseAsync();
             mouse.MouseEvent += Mouse_MouseEvent;
 
-            form.console.AppendText("All systems go\r\n");
+            form.console.AppendText("BetterJoy 已就绪。\r\n");
         }
 
         private static void Mouse_MouseEvent(object sender, WindowsInput.Events.Sources.EventSourceEventArgs<WindowsInput.Events.Sources.MouseEvent> e) {
-            if (e.Data.ButtonDown != null) {
-                string res_val = Config.Value("reset_mouse");
-                if (res_val.StartsWith("mse_"))
-                    if ((int)e.Data.ButtonDown.Button == Int32.Parse(res_val.Substring(4)))
-                        WindowsInput.Simulate.Events().MoveTo(Screen.PrimaryScreen.Bounds.Width / 2, Screen.PrimaryScreen.Bounds.Height / 2).Invoke();
-
-                res_val = Config.Value("active_gyro");
-                if (res_val.StartsWith("mse_"))
-                    if ((int)e.Data.ButtonDown.Button == Int32.Parse(res_val.Substring(4)))
-                        foreach (var i in mgr.j)
-                            i.active_gyro = true;
-            }
-
-            if (e.Data.ButtonUp != null) {
-                string res_val = Config.Value("active_gyro");
-                if (res_val.StartsWith("mse_"))
-                    if ((int)e.Data.ButtonUp.Button == Int32.Parse(res_val.Substring(4)))
-                        foreach (var i in mgr.j)
-                            i.active_gyro = false;
-            }
+            GyroModeOptions.MouseEvent(e);
         }
 
         private static void Keyboard_KeyEvent(object sender, WindowsInput.Events.Sources.EventSourceEventArgs<WindowsInput.Events.Sources.KeyboardEvent> e) {
-            if (e.Data.KeyDown != null) {
-                string res_val = Config.Value("reset_mouse");
-                if (res_val.StartsWith("key_"))
-                    if ((int)e.Data.KeyDown.Key == Int32.Parse(res_val.Substring(4)))
-                        WindowsInput.Simulate.Events().MoveTo(Screen.PrimaryScreen.Bounds.Width / 2, Screen.PrimaryScreen.Bounds.Height / 2).Invoke();
-
-                res_val = Config.Value("active_gyro");
-                if (res_val.StartsWith("key_"))
-                    if ((int)e.Data.KeyDown.Key == Int32.Parse(res_val.Substring(4)))
-                        foreach (var i in mgr.j)
-                            i.active_gyro = true;
-            }
-
-            if (e.Data.KeyUp != null) {
-                string res_val = Config.Value("active_gyro");
-                if (res_val.StartsWith("key_"))
-                    if ((int)e.Data.KeyUp.Key == Int32.Parse(res_val.Substring(4)))
-                        foreach (var i in mgr.j)
-                            i.active_gyro = false;
-            }
+            GyroModeOptions.KeyboardEvent(e);
         }
 
         public static void Stop() {
@@ -494,7 +456,7 @@ namespace BetterJoyForCemu {
                 try {
                     HttpWebResponse response = (HttpWebResponse)WebRequest.Create(@"http://localhost:26762/api/v1/hidguardian/whitelist/remove/" + pid).GetResponse();
                 } catch (Exception e) {
-                    form.console.AppendText("Unable to remove program from whitelist.\r\n");
+                    form.console.AppendText("无法将 BetterJoy 从手柄白名单移除。\r\n");
                 }
             }
 
@@ -520,7 +482,7 @@ namespace BetterJoyForCemu {
 
             using (Mutex mutex = new Mutex(false, "Global\\" + appGuid)) {
                 if (!mutex.WaitOne(0, false)) {
-                    MessageBox.Show("Instance already running.", "BetterJoy");
+                    MessageBox.Show("BetterJoy 已在运行。", "BetterJoy");
                     return;
                 }
 

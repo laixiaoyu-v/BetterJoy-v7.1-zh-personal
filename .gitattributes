@@ -3,6 +3,9 @@
 ###############################################################################
 * text=auto
 
+# Keep the upstream license bytes in Windows checkouts and build outputs.
+/LICENSE text eol=lf
+
 ###############################################################################
 # Set default behavior for command prompt diff.
 #

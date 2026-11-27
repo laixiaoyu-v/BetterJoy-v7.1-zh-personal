@@ -90,7 +90,7 @@
             this.group_props.Size = new System.Drawing.Size(150, 81);
             this.group_props.TabIndex = 4;
             this.group_props.TabStop = false;
-            this.group_props.Text = "Settings";
+            this.group_props.Text = "手柄设置";
             // 
             // label2
             // 
@@ -99,7 +99,7 @@
             this.label2.Name = "label2";
             this.label2.Size = new System.Drawing.Size(31, 13);
             this.label2.TabIndex = 1;
-            this.label2.Text = "Type";
+            this.label2.Text = "类型";
             // 
             // chooseType
             // 
@@ -116,7 +116,7 @@
             this.btn_applyAndClose.Name = "btn_applyAndClose";
             this.btn_applyAndClose.Size = new System.Drawing.Size(69, 23);
             this.btn_applyAndClose.TabIndex = 5;
-            this.btn_applyAndClose.Text = "Close";
+            this.btn_applyAndClose.Text = "关闭";
             this.btn_applyAndClose.UseVisualStyleBackColor = true;
             this.btn_applyAndClose.Click += new System.EventHandler(this.btn_applyAndClose_Click);
             // 
@@ -126,7 +126,7 @@
             this.btn_apply.Name = "btn_apply";
             this.btn_apply.Size = new System.Drawing.Size(69, 23);
             this.btn_apply.TabIndex = 6;
-            this.btn_apply.Text = "Apply";
+            this.btn_apply.Text = "应用";
             this.btn_apply.UseVisualStyleBackColor = true;
             this.btn_apply.Click += new System.EventHandler(this.btn_apply_Click);
             // 
@@ -137,7 +137,7 @@
             this.lbl_all.Name = "lbl_all";
             this.lbl_all.Size = new System.Drawing.Size(60, 13);
             this.lbl_all.TabIndex = 7;
-            this.lbl_all.Text = "All Devices";
+            this.lbl_all.Text = "全部设备";
             // 
             // label1
             // 
@@ -146,7 +146,7 @@
             this.label1.Name = "label1";
             this.label1.Size = new System.Drawing.Size(91, 13);
             this.label1.TabIndex = 8;
-            this.label1.Text = "Switch Controllers";
+            this.label1.Text = "已添加的手柄";
             // 
             // btn_refresh
             // 
@@ -154,14 +154,15 @@
             this.btn_refresh.Name = "btn_refresh";
             this.btn_refresh.Size = new System.Drawing.Size(42, 50);
             this.btn_refresh.TabIndex = 9;
-            this.btn_refresh.Text = "Re-\r\nfresh";
+            this.btn_refresh.Text = "刷新";
             this.btn_refresh.UseVisualStyleBackColor = true;
             this.btn_refresh.Click += new System.EventHandler(this.btn_refresh_Click);
             // 
             // _3rdPartyControllers
             // 
-            this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
-            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
+            this.Font = System.Drawing.SystemFonts.MessageBoxFont;
+            this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
+            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
             this.ClientSize = new System.Drawing.Size(284, 261);
             this.Controls.Add(this.btn_refresh);
             this.Controls.Add(this.label1);
@@ -178,7 +179,7 @@
             this.MaximizeBox = false;
             this.MinimizeBox = false;
             this.Name = "_3rdPartyControllers";
-            this.Text = "Add 3rd-Party Controllers";
+            this.Text = "添加第三方手柄";
             this.FormClosing += new System.Windows.Forms.FormClosingEventHandler(this._3rdPartyControllers_FormClosing);
             this.group_props.ResumeLayout(false);
             this.group_props.PerformLayout();

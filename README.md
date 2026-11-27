@@ -1,107 +1,100 @@
 <p align="center">
-  <img src="title.png">
+  <img src="title.png" alt="BetterJoy">
 </p>
 
-# BetterJoy v7.0
-Allows the Nintendo Switch Pro Controller, Joycons, and Switch SNES controller to be used with [Cemu](http://cemu.info/) using [Cemuhook](https://sshnuke.net/cemuhook/), [Citra](https://citra-emu.org/), [Dolphin](https://dolphin-emu.org/), [Yuzu](https://yuzu-emu.org/), and system-wide with generic XInput support.
+# BetterJoy v7.1 中文个人修改版
 
-It also allows using the gyro to control your mouse and remap the special buttons (SL, SR, Capture) to key bindings of your choice.
+这是基于 [Davidobot/BetterJoy v7.1](https://github.com/Davidobot/BetterJoy/tree/v7.1) 的非官方个人 Fork。修改主要源于个人使用中的想法，由 AI 协助编写、整理和验证。原项目由 David Khachaturov 及其贡献者开发。
 
-If anyone would like to donate (for whatever reason), [you can do so here](https://www.paypal.me/DavidKhachaturov/5). 
+BetterJoy 让任天堂 Switch Pro 手柄、Joy-Con 和 Switch SNES 手柄可在 Windows 上作为虚拟手柄使用，支持 XInput、可选的 DualShock 4 输出，以及供模拟器接收的 UDP 体感数据。它也支持把陀螺仪映射到摇杆或鼠标，以及映射截图、HOME、SL、SR 等按键。
 
-#### Personal note
-Thank you for using my software and all the constructive feedback I've been getting about it. I started writing this project a while back and have since then learnt a lot more about programming and software development in general. I don't have too much time to work on this project, but I will try to fix bugs when and if they arise. Thank you for your patience in that regard too!
+## 本次修改
 
-It's been quite a wild ride, with nearly **590k** (!!) official download on GitHub and probably many more through the nightlies. I think this project was responsible for both software jobs I landed so far, so I am quite proud of it.
+- **基于官方 v7.1 源码**：本次把旧版安装迁移到了 v7.1，保留原有按键、校准和自定义手柄数据。此仓库以官方 `v7.1` 标签为起点，采用 v7.1 默认配置。
+- **简体中文界面**：翻译主窗口、设置、按键映射、第三方手柄窗口和常用日志。设置文件中的键名和格式保持兼容。
+- **可拖动缩放的主窗口**：可拖动窗口边缘或四角调整宽高；紧凑状态仍保留四个手柄位及「定位」、操作区、可滚动日志和页脚。展开设置时保留主界面宽高，设置列表可独立滚动。修正了边框看起来可缩放、实际无法拖动的问题，并保留从托盘恢复时的窗口尺寸。
+- **四种陀螺仪输出模式**：在设置顶部直接切换「左摇杆」「右摇杆」「鼠标」「关闭」，无需重启。每种模式独立保存特殊按键和陀螺仪触发键映射；首次使用继承原有映射，之后互不覆盖。切换时保存当前映射并释放此前由映射按住的键，避免卡键。
 
-### Screenshot
-![Example](https://user-images.githubusercontent.com/16619943/67919451-bf8e5680-fb76-11e9-995e-7193b87548e1.png)
+## 界面截图
 
-# Downloads
-Go to the [Releases tab](https://github.com/Davidobot/BetterJoy/releases/)!
+![紧凑主窗口与展开的设置栏，显示四种陀螺仪模式](screenshot.png)
 
-# How to use
-1. Install drivers
-    1. Read the READMEs (they're there for a reason!)
-    1. Run *Drivers/ViGEmBus_Setup_1.16.116.exe*
-    1. Restart your computer
-2. Run *BetterJoyForCemu.exe* 
-    1. Run as Administrator if your keyboard/mouse button mappings don't work
-3. Connect your controllers.
-4. Start Cemu and ensure CemuHook has the controller selected.
-    1. If using Joycons, CemuHook will detect two controllers - each will give all buttons, but choosing one over the other just chooses preference for which hand to use for gyro controls.
-5. Go into *Input Settings*, choose XInput as a source and assign buttons normally.
-    1. If you don't want to do this for some reason, just have one input profile set up with *Wii U Gamepad* as the controller and enable "Also use for buttons/axes" under *GamePad motion source*. **This is no longer required as of version 3**
-    2. Turn rumble up to 70-80% if you want rumble.
+截图中已启用「显示自动校准按钮」。
 
-* As of version 3, you can use the pro controller and Joycons as normal xbox controllers on your PC - try it with Steam!
+## 下载与运行
 
-# More Info
-Check out the [wiki](https://github.com/Davidobot/BetterJoy/wiki)! There, you'll find all sorts of goodness such as the changelog, description of app settings, the FAQ and Problems page, and info on how to make BetterJoy work with Steam *better*.
+如果此 Fork 已发布安装包，可在仓库右侧 **Releases** 下载；也可以按下文从源码构建。[官方 v7.1 发布页](https://github.com/Davidobot/BetterJoy/releases/tag/v7.1) 提供原版。
 
-# Connecting and Disconnecting the Controller
-## Bluetooth Mode
- * Hold down the small button (sync) on the top of the controller for 5 seconds - this puts the controller into broadcasting mode.
- * Search for it in your bluetooth settings and pair normally.
- * To disconnect the controller - hold the home button (or capture button) down for 2 seconds (or press the sync button). To reconnect - press any button on your controller.
+1. 将程序解压到可写目录。Windows 需要安装 .NET Framework 4.6.1 或更新的兼容 4.x 运行时。
+2. 若要启用虚拟 Xbox 360 或 DualShock 4 手柄，先按 [`Drivers/README.txt`](BetterJoyForCemu/Drivers/README.txt) 安装 ViGEmBus：64 位 Windows 对应 `Drivers\ViGEmBusSetup_x64.msi`，32 位对应 `Drivers\ViGEmBusSetup_x86.msi`。已安装的可直接使用。
+3. 关闭其他 BetterJoy 实例，双击 `BetterJoyForCemu.exe`，然后连接手柄。蓝牙连接时，长按手柄上的同步键至指示灯闪烁，再到 Windows 的蓝牙设置中配对；支持 USB 的手柄也可用数据线连接。
+4. 游戏里选择 **XInput / Xbox 360 手柄**。需要独立的体感数据时，在支持 DSU（Cemuhook 协议）的客户端内添加 `127.0.0.1:26760`，并选中相应手柄。
 
-## USB Mode
- * Plug the controller into your computer.
- 
-## Disconnecting \[Windows 10]
-1. Go into "Bluetooth and other devices settings"
-1. Under the first category "Mouse, keyboard, & pen", there should be the pro controller.
-1. Click on it and a "Remove" button will be revealed.
-1. Press the "Remove" button
+HidGuardian 是上游的可选驱动，默认关闭；仅在需要处理物理手柄与虚拟手柄同时被游戏识别的情况时，参阅 [上游 Wiki](https://github.com/Davidobot/BetterJoy/wiki) 和驱动说明。
 
-# Building
+## 使用方法
 
-## Visual Studio (IDE)
+### 缩放窗口与设置
 
-1. If you didn't already, install **Visual Studio Community 2019** via
-   [the official guide](https://docs.microsoft.com/en-us/visualstudio/install/install-visual-studio?view=vs-2019).
-   When asked about the workloads, select **.NET Desktop Development**.
-2. Get the code project via Git or by using the *Download ZIP* button.
-3. Open Visual Studio Community and open the solution file (*BetterJoy.sln*).
-4. Open the NuGet manager via *Tools > NuGet Package Manager > Package Manager Settings*.
-5. You should have a warning mentioning *restoring your packages*. Click on the **Restore** button.
-6. You can now run and build BetterJoy.
+- 把鼠标移到窗口边缘或四角，出现双向箭头后按住左键拖动。以 Windows 100% 显示缩放为例，收起设置时约为 **290 × 270 至 444 × 476 像素**；展开时约为 **786 × 270 至 940 × 476 像素**（含标题栏）。
+- 点 **`>`** 展开设置，点 **`<`** 收起。修改普通设置后点下方「应用」，程序会重新启动；切换陀螺仪模式时不用点这个按钮。
+- 勾选「托盘启动」可在下次启动时隐藏窗口；双击系统托盘的 BetterJoy 图标可恢复窗口。
 
-## Visual Studio Build Tools (CLI)
-1. Download **Visual Studio Build Tools** via
-   [the official link](https://visualstudio.microsoft.com/it/downloads/#build-tools-for-visual-studio-2019).
-2. Install **NuGet** by following
-   [the official guide](https://docs.microsoft.com/en-us/nuget/install-nuget-client-tools#nugetexe-cli).
-   You should follow the section for ***nuget.exe***.
-   Verify that you can run `nuget` from your favourite terminal.
-3. Get the code project via Git or by using the *Download ZIP* button.
-4. Open a terminal (*cmd*, *PowerShell*, ...) and enter the folder with the source code.
-5. Restore the NuGet dependencies by running: `nuget restore`
-6. Now build the app with MSBuild:
-   ```
-   msbuild .\BetterJoy.sln -p:Configuration=CONFIGURATION -p:Platform=PLATFORM -t:Rebuild
-   ```
-   The available values for **CONFIGURATION** are *Release* and *Debug*.
-   The available values for **PLATFORM** are *x86* and *x64* (you want the latter 99.99% of the time).
-7. You have now built the app. See the next section for locating the binaries.
+### 陀螺仪与按键映射
 
-## Binaries location
-The built binaries are located under
+1. 在 `>` → **陀螺仪输出模式** 中选择：
 
-*BetterJoyForCemu\bin\PLATFORM\CONFIGURATION*
+   | 模式 | 效果 |
+   | --- | --- |
+   | 左摇杆 | 用陀螺仪驱动虚拟手柄的左摇杆 |
+   | 右摇杆 | 用陀螺仪驱动虚拟手柄的右摇杆 |
+   | 鼠标 | 用陀螺仪移动 Windows 光标，可另设「光标回中」 |
+   | 关闭 | 停止体感转摇杆或鼠标，保留本档的按键映射；UDP 体感服务器仍由自己的开关控制 |
 
-where `PLATFORM` and `CONFIGURATION` are the one provided at build time. 
+2. 打开 **按键映射**。标题会显示正在编辑的模式。在要设置的那一行，**左键**点击后按键盘键或鼠标键，**右键**点击从手柄按键菜单选择，**中键**点击恢复该项上游默认值。
+3. 例如，想按住 Pro 手柄的 ZL（虚拟 Xbox 的 LT）才启用体感，可在「启用陀螺仪」右键选择 `SHOULDER_2`，并在设置栏勾选「按住手柄键启用体感」后点「应用」。取消勾选并应用后，可按一次手柄键切换。未设置触发键时，所选模式的体感输出持续启用。
+4. 点击映射窗口的「应用」或「确定」保存这一档，切换模式也会保存离开的一档。映射保存在 `BetterJoyForCemu.exe.Config` 的 `gyroMappings` 节；灵敏度、滤波、按住/切换仍是全局设置。
 
-# Acknowledgements
-A massive thanks goes out to [rajkosto](https://github.com/rajkosto/) for putting up with 17 emails and replying very quickly to my silly queries. The UDP server is also mostly taken from his [ScpToolkit](https://github.com/rajkosto/ScpToolkit) repo.
+### 定位、第三方手柄与校准
 
-Also I am very grateful to [mfosse](https://github.com/mfosse/JoyCon-Driver) for pointing me in the right direction and to [Looking-Glass](https://github.com/Looking-Glass/JoyconLib) without whom I would not be able to figure anything out. (being honest here - the joycon code is his)
+- 点已连接手柄下方的「定位」，对应手柄会短暂震动。点 Joy-Con 图标可合并或拆分左右手柄。
+- 未自动识别的兼容手柄可从「添加手柄」中选中设备、移到右侧，指定 Pro 或左／右 Joy-Con 类型后应用。
+- 若需重新校准，先在设置中勾选「显示自动校准按钮」并应用；只连接一个要校准的手柄，点「自动校准」，按日志提示将手柄平放并保持静止。
 
-Many thanks to [nefarius](https://github.com/ViGEm/ViGEmBus) for his ViGEm project! Apologies and appreciation go out to [epigramx](https://github.com/epigramx), creator of *WiimoteHook*, for giving me the driver idea and for letting me keep using his installation batch script even though I took it without permission. Thanks go out to [MTCKC](https://github.com/MTCKC/ProconXInput) for inspiration and batch files.
+### 从旧版迁移
 
-A last thanks goes out to [dekuNukem](https://github.com/dekuNukem/Nintendo_Switch_Reverse_Engineering) for his documentation, especially on the SPI calibration data and the IMU sensor notes!
+1. 退出旧版，并备份它的整个目录。将新版解压或构建到单独目录。
+2. 如果要保留旧版按键、托盘设置和校准，复制旧目录中的 `settings`。要使用已保存的体感校准值，还需在新版中启用「显示自动校准按钮」并应用。如有自定义手柄，也复制 `3rdPartyControllers`；若旧记录缺少设备序列号而无法识别，请在「添加手柄」中重新登记。
+3. 从 v6.4 迁移时请使用新版 `BetterJoyForCemu.exe.Config`，再在界面中恢复需要的普通设置。首次启用一个尚无映射的模式时，程序会读取 `settings` 中的旧映射。如果旧安装已是兼容的 v7.1 个人版，可复制当时使用的 `BetterJoyForCemu.exe.Config` 来保留四档映射。
 
-Massive *thank you* to **all** code contributors!
+更多设备兼容性、模拟器设置和故障排查见 [BetterJoy 上游 Wiki](https://github.com/Davidobot/BetterJoy/wiki)。
 
-Icons (modified): "[Switch Pro Controller](https://thenounproject.com/term/nintendo-switch/930119/)", "[
-Switch Detachable Controller Left](https://thenounproject.com/remsing/uploads/?i=930115)", "[Switch Detachable Controller Right](https://thenounproject.com/remsing/uploads/?i=930121)" icons by Chad Remsing from [the Noun Project](http://thenounproject.com/). [Super Nintendo Controller](https://thenounproject.com/themizarkshow/collection/vectogram/?i=193592) icon by Mark Davis from the [the Noun Project](http://thenounproject.com/); icon modified by [Amy Alexander](https://www.linkedin.com/in/-amy-alexander/).
+## 从源码构建
+
+项目沿用上游 `BetterJoy.sln` 和 .NET Framework 4.6.1。Windows 上需要 Visual Studio（或 Visual Studio Build Tools）、**.NET 桌面开发**工作负载和 [.NET Framework 4.6.1 Developer Pack](https://dotnet.microsoft.com/zh-cn/download/dotnet-framework/net461)。
+
+### Visual Studio
+
+打开 `BetterJoy.sln`，在解决方案上右键「还原 NuGet 程序包」，选择 **Release / x64**，再执行「生成解决方案」。32 位 Windows 选择 **x86**。
+
+### 命令行
+
+在 Visual Studio 开发人员命令提示符内进入仓库根目录（确保已安装 [NuGet CLI](https://learn.microsoft.com/zh-cn/nuget/install-nuget-client-tools)）：
+
+```powershell
+nuget restore .\BetterJoy.sln
+msbuild .\BetterJoy.sln -t:Rebuild -p:Configuration=Release -p:Platform=x64
+```
+
+输出在 `BetterJoyForCemu\bin\x64\Release\`（32 位在 `bin\x86\Release\`）。运行或打包时请使用该目录的完整输出，包含配置模板、依赖和 `LICENSE`。`settings`、`3rdPartyControllers` 和程序运行后的本地配置属于用户数据，提交源码时请勿包含。
+
+## 版权与许可
+
+原项目版权：**Copyright (c) 2018 David Khachaturov**。BetterJoy 及本 Fork 的源代码改动采用 MIT 许可证；仓库保留完整的上游 [`LICENSE`](LICENSE)，其中也有原有第三方组件声明。随附驱动、库和图标适用各自的许可和署名要求。
+
+## 致谢
+
+- 感谢 [David Khachaturov（Davidobot）](https://github.com/Davidobot) 和 BetterJoy 上游的所有贡献者。[向原作者捐赠](https://www.paypal.me/DavidKhachaturov/5)。
+- 感谢 [rajkosto](https://github.com/rajkosto) 的 [ScpToolkit](https://github.com/rajkosto/ScpToolkit)（UDP 体感服务）、[mfosse](https://github.com/mfosse/JoyCon-Driver) 和 [Looking-Glass](https://github.com/Looking-Glass/JoyconLib) 的 Joy-Con 工作。
+- 感谢 [nefarius](https://github.com/ViGEm/ViGEmBus) 的 ViGEm 项目、[epigramx](https://github.com/epigramx) 的 WiimoteHook 和安装脚本、[MTCKC](https://github.com/MTCKC/ProconXInput) 的实现参考，以及 [dekuNukem](https://github.com/dekuNukem/Nintendo_Switch_Reverse_Engineering) 的 SPI 校准和 IMU 文档。
+- 图标（经上游修改）：[Switch Pro Controller](https://thenounproject.com/term/nintendo-switch/930119/)、[Switch Detachable Controller Left](https://thenounproject.com/remsing/uploads/?i=930115) 和 [Switch Detachable Controller Right](https://thenounproject.com/remsing/uploads/?i=930121) 由 Chad Remsing 创作；[Super Nintendo Controller](https://thenounproject.com/themizarkshow/collection/vectogram/?i=193592) 由 Mark Davis 创作，并由 [Amy Alexander](https://www.linkedin.com/in/-amy-alexander/) 修改。原图来自 [The Noun Project](https://thenounproject.com/)。
