@@ -1,6 +1,9 @@
 using System;
 using System.Collections.Generic;
+using System.Configuration;
 using System.Drawing;
+using System.Globalization;
+using System.IO;
 using System.Windows.Forms;
 
 namespace BetterJoyForCemu
@@ -16,6 +19,9 @@ namespace BetterJoyForCemu
         private readonly Size frameSize;
         private readonly int settingsWidth;
         private readonly float scale;
+        private const string WindowWidthKey = "WindowWidth";
+        private const string WindowHeightKey = "WindowHeight";
+        private const string SettingsOpenKey = "WindowSettingsOpen";
         private readonly Dictionary<Control, Tuple<Rectangle, Rectangle>> mainBounds =
             new Dictionary<Control, Tuple<Rectangle, Rectangle>>();
         private bool settingsOpen;
@@ -25,11 +31,19 @@ namespace BetterJoyForCemu
             this.form = form;
             scale = form.CurrentAutoScaleDimensions.Width / 96f;
             compactClientSize = new Size(Scale(274), Scale(231));
-            fullClientSize = form.ClientSize;
+            fullClientSize = new Size(Scale(428), Scale(437));
             toggle = form.Controls["foldLbl"];
             settingsPanel = (Panel)form.Controls["rightPanel"];
             fullSettingsBounds = settingsPanel.Bounds;
             settingsWidth = fullSettingsBounds.Right - fullClientSize.Width + settingsPanel.Margin.Right;
+
+            bool savedSettingsOpen;
+            if (bool.TryParse(ConfigurationManager.AppSettings[SettingsOpenKey], out savedSettingsOpen))
+            {
+                settingsOpen = savedSettingsOpen;
+                settingsPanel.Visible = settingsOpen;
+                toggle.Text = settingsOpen ? "<" : ">";
+            }
 
             var controllers = form.Controls["conCntrls"];
             AddBounds(controllers, 8, 7, 258, 93);
@@ -52,7 +66,9 @@ namespace BetterJoyForCemu
 
             frameSize = form.Size - form.ClientSize;
             SetWindowLimits();
+            RestoreWindowSize();
             form.ClientSizeChanged += Resize;
+            form.ResizeEnd += ResizeEnd;
             Arrange();
         }
 
@@ -88,6 +104,55 @@ namespace BetterJoyForCemu
         {
             if (form.WindowState == FormWindowState.Normal)
                 Arrange();
+        }
+
+        private void ResizeEnd(object sender, EventArgs e)
+        {
+            SaveWindowSize();
+        }
+
+        internal void SaveWindowSize()
+        {
+            if (form.WindowState != FormWindowState.Normal)
+                return;
+
+            try
+            {
+                var configuration = ConfigurationManager.OpenExeConfiguration(ConfigurationUserLevel.None);
+                SetSetting(configuration, WindowWidthKey, form.ClientSize.Width.ToString(CultureInfo.InvariantCulture));
+                SetSetting(configuration, WindowHeightKey, form.ClientSize.Height.ToString(CultureInfo.InvariantCulture));
+                SetSetting(configuration, SettingsOpenKey, settingsOpen.ToString(CultureInfo.InvariantCulture));
+                configuration.Save(ConfigurationSaveMode.Modified);
+                ConfigurationManager.RefreshSection("appSettings");
+            }
+            catch (Exception error) when (error is ConfigurationErrorsException || error is IOException || error is UnauthorizedAccessException)
+            {
+                System.Diagnostics.Trace.WriteLine("无法保存窗口大小：" + error);
+            }
+        }
+
+        private void RestoreWindowSize()
+        {
+            int width, height;
+            if (!int.TryParse(ConfigurationManager.AppSettings[WindowWidthKey], NumberStyles.Integer, CultureInfo.InvariantCulture, out width) ||
+                !int.TryParse(ConfigurationManager.AppSettings[WindowHeightKey], NumberStyles.Integer, CultureInfo.InvariantCulture, out height))
+                return;
+
+            int minWidth = compactClientSize.Width + (settingsOpen ? settingsWidth : 0);
+            int minHeight = compactClientSize.Height;
+            int maxWidth = fullClientSize.Width + (settingsOpen ? settingsWidth : 0);
+            int maxHeight = fullClientSize.Height;
+            form.ClientSize = new Size(Math.Max(minWidth, Math.Min(maxWidth, width)),
+                Math.Max(minHeight, Math.Min(maxHeight, height)));
+        }
+
+        private static void SetSetting(Configuration configuration, string key, string value)
+        {
+            var setting = configuration.AppSettings.Settings[key];
+            if (setting == null)
+                configuration.AppSettings.Settings.Add(key, value);
+            else
+                setting.Value = value;
         }
 
         private void Arrange()

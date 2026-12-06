@@ -694,6 +694,12 @@ namespace BetterJoyForCemu {
         long lastDoubleClick = -1;
 
         bool UseFilteredIMU = Boolean.Parse(ConfigurationManager.AppSettings["UseFilteredIMU"]);
+
+        internal void SetStickSensitivity(float x, float y) {
+            GyroStickSensitivityX = x;
+            GyroStickSensitivityY = y;
+        }
+
         int GyroMouseSensitivityX = Int32.Parse(ConfigurationManager.AppSettings["GyroMouseSensitivityX"]);
         int GyroMouseSensitivityY = Int32.Parse(ConfigurationManager.AppSettings["GyroMouseSensitivityY"]);
         float GyroStickSensitivityX = float.Parse(ConfigurationManager.AppSettings["GyroStickSensitivityX"]);

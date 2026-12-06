@@ -198,7 +198,22 @@ namespace BetterJoyForCemu
 
         internal static Control CreateEditor(string caption)
         {
-            var editor = new TableLayoutPanel
+            var root = new TableLayoutPanel
+            {
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                Dock = DockStyle.Fill,
+                ColumnCount = 2,
+                RowCount = 2
+            };
+            root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 54));
+            root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 46));
+            root.Controls.Add(new Label {
+                Text = caption, AutoSize = true, Dock = DockStyle.Fill,
+                TextAlign = ContentAlignment.MiddleLeft
+            }, 0, 0);
+
+            var choices = new TableLayoutPanel
             {
                 Name = "gyroModeOptions",
                 AccessibleName = caption,
@@ -206,24 +221,27 @@ namespace BetterJoyForCemu
                 AutoSizeMode = AutoSizeMode.GrowAndShrink,
                 Dock = DockStyle.Fill,
                 ColumnCount = 2,
-                RowCount = 3
+                RowCount = 2
             };
-            editor.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
-            editor.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
-            AddChoice(editor, LeftStick, 0, 0);
-            AddChoice(editor, RightStick, 1, 0);
-            AddChoice(editor, Mouse, 0, 1);
-            AddChoice(editor, Off, 1, 1);
-            var hint = new Label
+            choices.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+            choices.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+            AddChoice(choices, LeftStick, 0, 0);
+            AddChoice(choices, RightStick, 1, 0);
+            AddChoice(choices, Mouse, 0, 1);
+            AddChoice(choices, Off, 1, 1);
+            root.Controls.Add(choices, 1, 0);
+
+            root.Controls.Add(new Label
             {
                 AutoSize = true,
-                Text = "每种模式独立保存按键映射。\r\n在「按键映射」中编辑当前模式。",
-                Margin = new Padding(3, 4, 3, 6)
-            };
-            editor.Controls.Add(hint, 0, 2);
-            editor.SetColumnSpan(hint, 2);
+                Text = "每种模式独立保存按键映射；在「按键映射」中编辑当前模式。",
+                Dock = DockStyle.Fill,
+                TextAlign = ContentAlignment.MiddleLeft,
+                Margin = new Padding(3, 3, 3, 3)
+            }, 0, 1);
+            root.SetColumnSpan(root.Controls[2], 2);
 
-            return editor;
+            return root;
         }
 
         private static void AddChoice(TableLayoutPanel editor, string mode, int column, int row)

@@ -23,6 +23,9 @@ namespace BetterJoyForCemu {
         private Timer countDown;
         private int count;
         private readonly MainWindowLayout windowLayout;
+        private Control stickProfileEditor;
+        private TextBox stickSensitivityXBox;
+        private TextBox stickSensitivityYBox;
         public List<int> xG, yG, zG, xA, yA, zA;
         public bool shakeInputEnabled = Boolean.Parse(ConfigurationManager.AppSettings["EnableShakeInput"]);
         public float shakeSesitivity = float.Parse(ConfigurationManager.AppSettings["ShakeInputSensitivity"]);
@@ -50,7 +53,60 @@ namespace BetterJoyForCemu {
             loc = new List<Button> { loc1, loc2, loc3, loc4 };
 
             BuildSettingsTable();
+            InitializeStickSensitivityProfiles();
             windowLayout = new MainWindowLayout(this);
+        }
+
+        internal string StickSensitivityX {
+            get { return stickSensitivityXBox?.Text ?? ConfigurationManager.AppSettings["GyroStickSensitivityX"]; }
+        }
+
+        internal string StickSensitivityY {
+            get { return stickSensitivityYBox?.Text ?? ConfigurationManager.AppSettings["GyroStickSensitivityY"]; }
+        }
+
+        internal void SetStickSensitivity(string x, string y, bool saveProfile) {
+            if (stickSensitivityXBox != null)
+                stickSensitivityXBox.Text = x;
+            if (stickSensitivityYBox != null)
+                stickSensitivityYBox.Text = y;
+            if (!saveProfile)
+                return;
+            try {
+                var configuration = ConfigurationManager.OpenExeConfiguration(ConfigurationUserLevel.None);
+                GyroStickSensitivityProfiles.StoreCurrent(configuration, stickProfileEditor, x, y);
+                configuration.Save(ConfigurationSaveMode.Modified);
+                ConfigurationManager.RefreshSection(GyroStickSensitivityProfiles.SectionName);
+            } catch (Exception error) when (error is ConfigurationErrorsException || error is IOException || error is UnauthorizedAccessException) {
+                AppendTextBox("无法保存摇杆灵敏度配置。\r\n");
+                Trace.WriteLine(error);
+            }
+        }
+
+        private void InitializeStickSensitivityProfiles() {
+            try {
+                var configuration = ConfigurationManager.OpenExeConfiguration(ConfigurationUserLevel.None);
+                string x = ConfigurationManager.AppSettings[GyroStickSensitivityProfiles.XKey];
+                string y = ConfigurationManager.AppSettings[GyroStickSensitivityProfiles.YKey];
+                GyroStickSensitivityProfiles.Initialize(configuration, x, y);
+                configuration.Save(ConfigurationSaveMode.Modified);
+                ConfigurationManager.RefreshSection(GyroStickSensitivityProfiles.SectionName);
+
+                int active = GyroStickSensitivityProfiles.ReadActive(configuration);
+                GyroStickSensitivityProfiles.Select(stickProfileEditor, active);
+                var values = GyroStickSensitivityProfiles.Read(configuration, active);
+                if (values[0] != null && values[1] != null) {
+                    stickSensitivityXBox.Text = values[0];
+                    stickSensitivityYBox.Text = values[1];
+                    if (values[0] != x || values[1] != y) {
+                        ConfigurationManager.AppSettings[GyroStickSensitivityProfiles.XKey] = values[0];
+                        ConfigurationManager.AppSettings[GyroStickSensitivityProfiles.YKey] = values[1];
+                    }
+                }
+            } catch (Exception error) when (error is ConfigurationErrorsException || error is IOException || error is UnauthorizedAccessException) {
+                AppendTextBox("无法读取摇杆灵敏度配置。\r\n");
+                Trace.WriteLine(error);
+            }
         }
 
         private static readonly Dictionary<string, string> SettingNames = new Dictionary<string, string> {
@@ -102,32 +158,63 @@ namespace BetterJoyForCemu {
 
         private void BuildSettingsTable() {
             var settings = ConfigurationManager.AppSettings;
-            var keys = settings.AllKeys.OrderBy(key => key != GyroModeOptions.SettingKey).ToArray();
+            var keys = settings.AllKeys.OrderBy(key =>
+                key == GyroModeOptions.SettingKey ? 0 :
+                key == GyroStickSensitivityProfiles.XKey ? 1 :
+                key == GyroStickSensitivityProfiles.YKey ? 2 : 3).ToArray();
             settingsTable.SuspendLayout();
-            settingsTable.RowCount = keys.Length;
-            for (int row = 0; row < keys.Length; row++) {
-                string key = keys[row];
+            settingsTable.RowCount = keys.Length + 1;
+            int row = 0;
+            foreach (string key in keys) {
+                if (key == GyroStickSensitivityProfiles.XKey) {
+                    settingsTable.Controls.Add(new Label {
+                        Text = "摇杆灵敏度配置", AutoSize = true, Dock = DockStyle.Fill,
+                        TextAlign = ContentAlignment.MiddleLeft, Margin = new Padding(3, 3, 3, 3)
+                    }, 0, row);
+                    stickProfileEditor = GyroStickSensitivityProfiles.CreateEditor("摇杆灵敏度配置");
+                    stickProfileEditor.Tag = GyroStickSensitivityProfiles.SectionName;
+                    settingsTable.Controls.Add(stickProfileEditor, 1, row);
+                    row++;
+                }
+
                 string caption = SettingNames.TryGetValue(key, out string name) ? name : key;
+                Control editor;
+                if (key == GyroModeOptions.SettingKey) {
+                    editor = GyroModeOptions.CreateEditor(caption);
+                    editor.Tag = key;
+                    settingsTable.Controls.Add(editor, 0, row);
+                    settingsTable.SetColumnSpan(editor, 2);
+                    row++;
+                    continue;
+                }
+
                 settingsTable.Controls.Add(new Label {
                     Text = caption, Tag = key, AutoSize = true, Dock = DockStyle.Fill,
                     TextAlign = ContentAlignment.MiddleLeft
                 }, 0, row);
 
-                Control editor;
-                if (key == GyroModeOptions.SettingKey) {
-                    editor = GyroModeOptions.CreateEditor(caption);
-                } else {
+                {
                     string value = settings[key];
                     if (Boolean.TryParse(value, out bool checkedValue)) {
                         editor = new CheckBox { Checked = checkedValue, AutoSize = true, MinimumSize = new Size(0, Font.Height + 10) };
                     } else {
-                        editor = new TextBox { Text = value, Dock = DockStyle.Fill };
+                        var text = new TextBox {
+                            Text = value, Width = 120,
+                            Anchor = AnchorStyles.Top | AnchorStyles.Left,
+                            Margin = new Padding(3, 3, 3, 3)
+                        };
+                        if (key == GyroStickSensitivityProfiles.XKey)
+                            stickSensitivityXBox = text;
+                        else if (key == GyroStickSensitivityProfiles.YKey)
+                            stickSensitivityYBox = text;
+                        editor = text;
                     }
                     editor.Tag = key;
                     editor.AccessibleName = caption;
                     editor.MouseClick += cbBox_Changed;
                 }
                 settingsTable.Controls.Add(editor, 1, row);
+                row++;
             }
             settingsTable.ResumeLayout(true);
         }
@@ -175,6 +262,7 @@ namespace BetterJoyForCemu {
 
         private void MainForm_FormClosing(object sender, FormClosingEventArgs e) {
             try {
+                windowLayout?.SaveWindowSize();
                 Program.Stop();
                 Environment.Exit(0);
             } catch { }
@@ -305,6 +393,7 @@ namespace BetterJoyForCemu {
                     if (editor.Tag is string key)
                         StoreAppSetting(settings[key], editor);
                 }
+                GyroStickSensitivityProfiles.StoreCurrent(configFile, stickProfileEditor, stickSensitivityXBox.Text, stickSensitivityYBox.Text);
                 GyroModeOptions.StoreCurrentMappings(configFile);
                 configFile.Save(ConfigurationSaveMode.Modified);
             } catch (Exception error) when (error is ConfigurationErrorsException || error is IOException || error is UnauthorizedAccessException) {

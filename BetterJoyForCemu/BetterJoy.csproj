@@ -136,6 +136,7 @@
     <Compile Include="Controller\OutputControllerXbox360.cs" />
     <Compile Include="GyroModeOptions.cs" />
     <Compile Include="GyroModeProfile.cs" />
+    <Compile Include="GyroStickSensitivityProfiles.cs" />
     <Compile Include="HIDapi.cs" />
     <Compile Include="Joycon.cs" />
     <Compile Include="MadgwickAHRS.cs" />

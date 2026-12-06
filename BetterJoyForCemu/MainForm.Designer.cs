@@ -274,7 +274,7 @@
             this.groupBox1.Margin = new System.Windows.Forms.Padding(2);
             this.groupBox1.Name = "groupBox1";
             this.groupBox1.Padding = new System.Windows.Forms.Padding(2);
-            this.groupBox1.Size = new System.Drawing.Size(474, 365);
+            this.groupBox1.Size = new System.Drawing.Size(348, 330);
             this.groupBox1.TabIndex = 9;
             this.groupBox1.TabStop = false;
             this.groupBox1.Text = "设置";
@@ -286,7 +286,7 @@
             this.settingsViewport.Controls.Add(this.settingsTable);
             this.settingsViewport.Location = new System.Drawing.Point(12, 27);
             this.settingsViewport.Name = "settingsViewport";
-            this.settingsViewport.Size = new System.Drawing.Size(450, 325);
+            this.settingsViewport.Size = new System.Drawing.Size(324, 290);
             this.settingsViewport.TabIndex = 1;
             // 
             // settingsTable
@@ -295,14 +295,14 @@
             this.settingsTable.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
             this.settingsTable.Dock = System.Windows.Forms.DockStyle.Top;
             this.settingsTable.ColumnCount = 2;
-            this.settingsTable.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 42F));
-            this.settingsTable.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 58F));
+            this.settingsTable.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 54F));
+            this.settingsTable.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 46F));
             this.settingsTable.Location = new System.Drawing.Point(0, 0);
             this.settingsTable.Margin = new System.Windows.Forms.Padding(2);
             this.settingsTable.Name = "settingsTable";
             this.settingsTable.RowCount = 1;
             this.settingsTable.RowStyles.Add(new System.Windows.Forms.RowStyle());
-            this.settingsTable.Size = new System.Drawing.Size(450, 325);
+            this.settingsTable.Size = new System.Drawing.Size(324, 290);
             this.settingsTable.TabIndex = 1;
             // 
             // rightPanel
@@ -312,14 +312,14 @@
             this.rightPanel.Location = new System.Drawing.Point(438, 14);
             this.rightPanel.Margin = new System.Windows.Forms.Padding(2, 2, 12, 2);
             this.rightPanel.Name = "rightPanel";
-            this.rightPanel.Size = new System.Drawing.Size(474, 409);
+            this.rightPanel.Size = new System.Drawing.Size(348, 374);
             this.rightPanel.TabIndex = 11;
             this.rightPanel.Visible = false;
             // 
             // settingsApply
             // 
             this.settingsApply.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
-            this.settingsApply.Location = new System.Drawing.Point(372, 377);
+            this.settingsApply.Location = new System.Drawing.Point(246, 342);
             this.settingsApply.Margin = new System.Windows.Forms.Padding(2);
             this.settingsApply.Name = "settingsApply";
             this.settingsApply.Size = new System.Drawing.Size(102, 32);
@@ -356,7 +356,7 @@
             this.AutoSize = false;
             // GrowAndShrink suppresses native resize hit tests even when AutoSize is false.
             this.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowOnly;
-            this.ClientSize = new System.Drawing.Size(428, 437);
+            this.ClientSize = new System.Drawing.Size(274, 320);
             this.Controls.Add(this.btn_reassign_open);
             this.Controls.Add(this.foldLbl);
             this.Controls.Add(this.rightPanel);
